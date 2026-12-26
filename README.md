@@ -24,11 +24,10 @@
 
 <p align="center">
 <a href="https://github.com/devilofrdx12/hari-karthick-g-portfolio"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/sq-repo-0-light.svg" /><img src="./assets/sq-repo-0.svg" width="49%" alt="hari-karthick-g-portfolio" /></picture></a>
-<a href="https://github.com/devilofrdx12/Kaori-AI"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/sq-repo-1-light.svg" /><img src="./assets/sq-repo-1.svg" width="49%" alt="Kaori-AI" /></picture></a>
+<a href="https://github.com/devilofrdx12/E-Commerse-Website"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/sq-repo-1-light.svg" /><img src="./assets/sq-repo-1.svg" width="49%" alt="E-Commerse-Website" /></picture></a>
 </p>
 <p align="center">
-<a href="https://github.com/devilofrdx12/Noise-Cancellation-Filter-Project"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/sq-repo-2-light.svg" /><img src="./assets/sq-repo-2.svg" width="49%" alt="Noise-Cancellation-Filter-Project" /></picture></a>
-<a href="https://github.com/devilofrdx12/Kaori-3D"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/sq-repo-3-light.svg" /><img src="./assets/sq-repo-3.svg" width="49%" alt="Kaori-3D" /></picture></a>
+<a href="https://github.com/devilofrdx12/Kaori-AI"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/sq-repo-2-light.svg" /><img src="./assets/sq-repo-2.svg" width="49%" alt="Kaori-AI" /></picture></a>
 </p>
 
 <p align="center">
