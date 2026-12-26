@@ -399,19 +399,11 @@ def build_hero(data):
                             f'x="{lx:.1f}" y="{ly:.1f}" width="{box:.1f}" height="{box:.1f}" rx="1.6" fill="#E81919"/>'
                         )
 
-    portrait_h = grid * (sq + gap)
-    portrait_w = grid * (sq + gap)
-    scan_svg = (
-        f'<defs><clipPath id="pclip"><rect x="{x0:.1f}" y="{y0:.1f}" width="{portrait_w:.1f}" height="{portrait_h:.1f}" rx="6"/></clipPath></defs>'
-        f'<g clip-path="url(#pclip)"><rect class="scan" x="{x0:.1f}" y="{y0:.1f}" width="{portrait_w:.1f}" height="10" fill="{CORAL}" fill-opacity="0.22"/></g>'
-    )
     hero_css = (
-        "@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.42}}"
-        ".ht{animation:shimmer 2.6s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
-        f"@keyframes scanline{{0%{{transform:translate3d(0,-12px,0)}}100%{{transform:translate3d(0,{portrait_h + 12:.1f}px,0)}}}}"
-        ".scan{animation:scanline 3.8s linear infinite;will-change:transform;}"
-        "@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}"
-        ".dot{animation:blink 1.5s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
+        "@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.58}}"
+        ".ht{animation:shimmer 3.2s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
+        "@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}"
+        ".dot{animation:blink 1.6s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
     )
 
     bio_lines = textwrap.wrap(data["bio"], width=44)[:2]
@@ -426,7 +418,7 @@ def build_hero(data):
         f'<rect class="dot" x="{tx0}" y="{loc_y - 10:.1f}" width="10" height="10" rx="2.2" fill="{RED}"/>'
         f'<text x="{tx0 + 18}" y="{loc_y:.1f}" fill="{MUTED}" font-size="13.5">{esc(data["location"])}</text>'
     )
-    return svg_shell(840, 280, "".join(rects) + scan_svg + "".join(bio_svg) + loc_svg, extra_css=hero_css)
+    return svg_shell(840, 280, "".join(rects) + "".join(bio_svg) + loc_svg, extra_css=hero_css)
 
 
 def build_about(data, longest, best_month):
@@ -458,10 +450,10 @@ def build_about(data, longest, best_month):
         f'<line class="rail" x1="40.5" y1="{y_start}" x2="40.5" y2="{y_end}" stroke="{RED}" stroke-opacity="0.85" stroke-width="2.2"/>',
     ]
     about_css = (
-        "@keyframes railDraw{0%{transform:scaleY(0) translateZ(0);opacity:.3}22%,80%{transform:scaleY(1) translateZ(0);opacity:1}94%,100%{transform:scaleY(0) translateZ(0);opacity:0}}"
-        ".rail{transform-box:fill-box;transform-origin:center top;animation:railDraw 8.5s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
-        "@keyframes rowDraw{0%{opacity:0;transform:translate3d(-8px,0,0)}12%,80%{opacity:1;transform:translate3d(0,0,0)}94%,100%{opacity:0;transform:translate3d(0,0,0)}}"
-        ".row{animation:rowDraw 8.5s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
+        "@keyframes railDraw{0%{transform:scaleY(0) translateZ(0);opacity:.3}22%,84%{transform:scaleY(1) translateZ(0);opacity:1}95%,100%{transform:scaleY(0) translateZ(0);opacity:0}}"
+        ".rail{transform-box:fill-box;transform-origin:center top;animation:railDraw 9.0s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
+        "@keyframes rowDraw{0%{opacity:0}10%,84%{opacity:1}95%,100%{opacity:0}}"
+        ".row{animation:rowDraw 9.0s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
         "@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}"
         ".dot{animation:blink 1.6s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
     )
@@ -503,8 +495,8 @@ def build_stack():
     start_x = (840 - (cols * tile_w + (cols - 1) * gap)) / 2
     start_y = 54
     stack_css = (
-        "@keyframes flipWave{0%,72%,100%{transform:scaleX(1) translateZ(0);opacity:1}82%{transform:scaleX(0.08) translateZ(0);opacity:.55}90%{transform:scaleX(1) translateZ(0);opacity:1}}"
-        ".tile{transform-box:fill-box;transform-origin:center;animation:flipWave 6.4s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
+        "@keyframes flipWave{0%,78%,100%{transform:scaleX(1) translateZ(0);opacity:1}85%{transform:scaleX(0.06) translateZ(0);opacity:.45}92%{transform:scaleX(1) translateZ(0);opacity:1}}"
+        ".tile{transform-box:fill-box;transform-origin:center;animation:flipWave 8.5s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
         "@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}"
         ".dot{animation:blink 1.6s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
     )
@@ -513,7 +505,7 @@ def build_stack():
         x = start_x + c * (tile_w + gap)
         y = start_y + r * (tile_h + gap)
         cx = x + tile_w / 2
-        s_delay = f"{idx * 0.22:.2f}s"
+        s_delay = f"{idx * 0.10:.2f}s"
         parts.append(
             f'<g class="tile" style="animation-delay:{s_delay}">'
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{tile_w}" height="{tile_h}" rx="12" fill="{TILE_BG}"/>'
@@ -541,22 +533,22 @@ def build_stats(data):
         ("repos", data["repos_count"]),
     ]
     stats_css = (
-        "@keyframes brickWave{0%,12%{opacity:0;transform:scaleY(0.2) translateZ(0)}26%,78%{opacity:1;transform:scaleY(1) translateZ(0)}92%,100%{opacity:0;transform:scaleY(0.2) translateZ(0)}}"
-        ".bk{transform-box:fill-box;transform-origin:center bottom;animation:brickWave 6.8s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
-        "@keyframes capPulse{0%,100%{opacity:1}50%{opacity:.45}}"
-        ".cap{animation:capPulse 1.8s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
-        "@keyframes wfSweep{0%{opacity:.12;transform:scale(0.65) translateZ(0)}18%,76%{opacity:1;transform:scale(1) translateZ(0)}92%,100%{opacity:.12;transform:scale(0.65) translateZ(0)}}"
-        ".wf{transform-box:fill-box;transform-origin:center;animation:wfSweep 6.8s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
+        "@keyframes colFade{0%,8%{opacity:0;transform:translate3d(0,8px,0)}22%,82%{opacity:1;transform:translate3d(0,0,0)}94%,100%{opacity:0;transform:translate3d(0,8px,0)}}"
+        ".col{animation:colFade 8.0s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
+        "@keyframes capPulse{0%,100%{opacity:1}50%{opacity:.55}}"
+        ".cap{animation:capPulse 2.0s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
+        "@keyframes wfSweep{0%{opacity:.1;transform:scale(0.6) translateZ(0)}14%,82%{opacity:1;transform:scale(1) translateZ(0)}94%,100%{opacity:.1;transform:scale(0.6) translateZ(0)}}"
+        ".wf{transform-box:fill-box;transform-origin:center;animation:wfSweep 8.0s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
     )
     base_y = 212
-    bar_w, brick_h, brick_gap = 58, 8.5, 2.0
+    bar_w, brick_h, brick_gap = 60, 8.5, 2.0
     for i, (label, val) in enumerate(metrics):
         cx = 58 + i * 92
         x = cx - bar_w / 2
         bricks = 1 if val <= 0 else max(1, min(11, round(math.log10(val + 1) * 2.4)))
+        col_parts = []
         for b in range(bricks):
             by = base_y - (b + 1) * (brick_h + brick_gap)
-            delay = i * 0.32 + b * 0.09
             if b == bricks - 1:
                 color = CORAL
                 cls = f' class="cap" style="animation-delay:{i * 0.25:.2f}s"'
@@ -564,11 +556,12 @@ def build_stats(data):
                 ratio = b / max(1, bricks - 1)
                 r_ch = int(148 + ratio * 92)
                 color = f"#{r_ch:02x}1111"
-                cls = f' class="bk" style="animation-delay:{delay:.2f}s"'
-            parts.append(f'<rect{cls} x="{x:.1f}" y="{by:.1f}" width="{bar_w}" height="{brick_h}" rx="2" fill="{color}"/>')
+                cls = ""
+            col_parts.append(f'<rect{cls} x="{x:.1f}" y="{by:.1f}" width="{bar_w}" height="{brick_h}" rx="2" fill="{color}"/>')
         top_y = base_y - bricks * (brick_h + brick_gap) - 10
-        parts.append(f'<text x="{cx}" y="{top_y:.1f}" fill="{TEXT}" font-size="17" font-weight="800" text-anchor="middle">{esc(fmt_num(val))}</text>')
-        parts.append(f'<text x="{cx}" y="234" fill="{MUTED}" font-size="13" text-anchor="middle">{esc(label)}</text>')
+        col_parts.append(f'<text x="{cx}" y="{top_y:.1f}" fill="{TEXT}" font-size="17" font-weight="800" text-anchor="middle">{esc(fmt_num(val))}</text>')
+        col_parts.append(f'<text x="{cx}" y="234" fill="{MUTED}" font-size="13" text-anchor="middle">{esc(label)}</text>')
+        parts.append(f'<g class="col" style="animation-delay:{i * 0.26:.2f}s">{"".join(col_parts)}</g>')
 
     langs = apportion_100(data["languages"])
     cells = []
@@ -758,8 +751,8 @@ def build_link(label, icon_kind):
 
 def build_push(total_contributions):
     css = (
-        "@keyframes comet{0%,100%{transform:scale(0.86) translateZ(0);opacity:.78}18%{transform:scale(1.24) translateZ(0);opacity:1}38%{transform:scale(0.45) translateZ(0);opacity:.28}58%{transform:scale(0.15) translateZ(0);opacity:.08}82%{transform:scale(0.95) translateZ(0);opacity:.92}}"
-        ".w{transform-box:fill-box;transform-origin:center;animation:comet 3.2s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
+        "@keyframes pushProg{0%,4%{transform:scale(0) translateZ(0);opacity:0}12%{transform:scale(1.22) translateZ(0);opacity:1}22%,68%{transform:scale(1) translateZ(0);opacity:1}82%,100%{transform:scale(0) translateZ(0);opacity:0}}"
+        ".w{transform-box:fill-box;transform-origin:center;animation:pushProg 4.2s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
         "@keyframes cur{0%,49%{opacity:1}50%,100%{opacity:0}}"
         ".cur{animation:cur 1.1s steps(2,end) infinite;will-change:opacity;}"
     )
@@ -769,7 +762,7 @@ def build_push(total_contributions):
         x = 30 + i * 14.0
         y = 78
         bars.append(
-            f'<rect class="w" style="animation-delay:{i * 0.055:.3f}s" '
+            f'<rect class="w" style="animation-delay:{i * 0.05:.3f}s" '
             f'x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}" rx="2.4" fill="{RED}"/>'
         )
     c = f"{total_contributions:,}"
