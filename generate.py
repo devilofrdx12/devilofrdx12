@@ -390,9 +390,29 @@ def build_hero(data):
             for row_i, row in enumerate(glyph):
                 for col_i, bit in enumerate(row):
                     if bit == "1":
-                        lx = tx0 + (ci * 6 + col_i) * step
+                        col_global = ci * 6 + col_i
+                        lx = tx0 + col_global * step
                         ly = ty0 + li * line_h + row_i * step
-                        rects.append(f'<rect x="{lx:.1f}" y="{ly:.1f}" width="{box:.1f}" height="{box:.1f}" rx="1.6" fill="#E81919"/>')
+                        delay = ((col_global + li * 4) % 16) * 0.08
+                        rects.append(
+                            f'<rect class="ht" style="animation-delay:{delay:.2f}s" '
+                            f'x="{lx:.1f}" y="{ly:.1f}" width="{box:.1f}" height="{box:.1f}" rx="1.6" fill="#E81919"/>'
+                        )
+
+    portrait_h = grid * (sq + gap)
+    portrait_w = grid * (sq + gap)
+    scan_svg = (
+        f'<defs><clipPath id="pclip"><rect x="{x0:.1f}" y="{y0:.1f}" width="{portrait_w:.1f}" height="{portrait_h:.1f}" rx="6"/></clipPath></defs>'
+        f'<g clip-path="url(#pclip)"><rect class="scan" x="{x0:.1f}" y="{y0:.1f}" width="{portrait_w:.1f}" height="10" fill="{CORAL}" fill-opacity="0.22"/></g>'
+    )
+    hero_css = (
+        "@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.52}}"
+        ".ht{animation:shimmer 2.8s ease-in-out infinite;}"
+        f"@keyframes scanline{{0%{{transform:translateY(-12px)}}100%{{transform:translateY({portrait_h + 12:.1f}px)}}}}"
+        ".scan{animation:scanline 4.2s linear infinite;}"
+        "@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}"
+        ".dot{animation:blink 1.6s ease-in-out infinite;}"
+    )
 
     bio_lines = textwrap.wrap(data["bio"], width=44)[:2]
     bio_y = ty0 + len(words) * line_h + 22
@@ -403,10 +423,10 @@ def build_hero(data):
         )
     loc_y = bio_y + len(bio_lines) * 24 + 14
     loc_svg = (
-        f'<rect x="{tx0}" y="{loc_y - 10:.1f}" width="10" height="10" rx="2.2" fill="{RED}"/>'
+        f'<rect class="dot" x="{tx0}" y="{loc_y - 10:.1f}" width="10" height="10" rx="2.2" fill="{RED}"/>'
         f'<text x="{tx0 + 18}" y="{loc_y:.1f}" fill="{MUTED}" font-size="13.5">{esc(data["location"])}</text>'
     )
-    return svg_shell(840, 280, "".join(rects) + "".join(bio_svg) + loc_svg)
+    return svg_shell(840, 280, "".join(rects) + scan_svg + "".join(bio_svg) + loc_svg, extra_css=hero_css)
 
 
 def build_about(data, longest, best_month):
@@ -421,19 +441,24 @@ def build_about(data, longest, best_month):
         f'<text x="50" y="39" fill="{TEXT}" font-size="18" font-weight="700">about</text>',
         f'<line x1="40.5" y1="86" x2="40.5" y2="152" stroke="{BORDER}" stroke-width="2"/>',
     ]
+    about_css = (
+        "@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}"
+        ".node{animation:pulse 2.2s ease-in-out infinite;}"
+    )
     y_start = 86
     for i, (h, msg, dt) in enumerate(rows):
         y = y_start + i * 36
         delay = f"{0.15 + i * 0.15:.2f}s"
+        p_delay = f"{i * 0.45:.2f}s"
         parts.append(
             f'<g class="fade" style="animation-delay:{delay}">'
-            f'<rect x="34" y="{y - 11}" width="13" height="13" rx="3" fill="{RED}"/>'
+            f'<rect class="node" style="animation-delay:{p_delay}" x="34" y="{y - 11}" width="13" height="13" rx="3" fill="{RED}"/>'
             f'<text x="68" y="{y}" fill="{MUTED}" font-size="14">{esc(h)}</text>'
             f'<text x="136" y="{y}" fill="{TEXT}" font-size="14.5" font-weight="700">{esc(msg)}</text>'
             f'<text x="808" y="{y}" fill="{MUTED}" font-size="13" text-anchor="end">{esc(dt)}</text>'
             f"</g>"
         )
-    return svg_shell(840, 188, "".join(parts))
+    return svg_shell(840, 188, "".join(parts), extra_css=about_css)
 
 
 def build_stack():
@@ -442,21 +467,26 @@ def build_stack():
     tile_w, tile_h, gap = 104, 92, 10
     start_x = (840 - (cols * tile_w + (cols - 1) * gap)) / 2
     start_y = 26
+    stack_css = (
+        "@keyframes glowTile{0%,100%{opacity:1}50%{opacity:.55}}"
+        ".sp{animation:glowTile 3.2s ease-in-out infinite;}"
+    )
     for idx, (label, accent, glyph) in enumerate(STACK_ITEMS[:14]):
         r, c = divmod(idx, cols)
         x = start_x + c * (tile_w + gap)
         y = start_y + r * (tile_h + gap)
         cx = x + tile_w / 2
         delay = f"{idx * 0.05:.2f}s"
+        s_delay = f"{idx * 0.18:.2f}s"
         parts.append(
             f'<g class="fade" style="animation-delay:{delay}">'
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{tile_w}" height="{tile_h}" rx="12" fill="{TILE_BG}" stroke="{TILE_BORDER}"/>'
-            f'<rect x="{cx - 18:.1f}" y="{y + 16:.1f}" width="36" height="36" rx="9" fill="{accent}" fill-opacity="0.14" stroke="{accent}" stroke-width="1.6"/>'
+            f'<rect class="sp" style="animation-delay:{s_delay}" x="{cx - 18:.1f}" y="{y + 16:.1f}" width="36" height="36" rx="9" fill="{accent}" fill-opacity="0.16" stroke="{accent}" stroke-width="1.6"/>'
             f'<text x="{cx:.1f}" y="{y + 40:.1f}" fill="{accent}" font-size="15" font-weight="800" text-anchor="middle">{esc(glyph)}</text>'
             f'<text x="{cx:.1f}" y="{y + 74:.1f}" fill="{TEXT}" font-size="12.5" font-weight="700" text-anchor="middle">{esc(label)}</text>'
             f"</g>"
         )
-    return svg_shell(840, 246, "".join(parts))
+    return svg_shell(840, 246, "".join(parts), extra_css=stack_css)
 
 
 def build_stats(data):
@@ -474,6 +504,12 @@ def build_stats(data):
         ("stars", data["stars"]),
         ("repos", data["repos_count"]),
     ]
+    stats_css = (
+        "@keyframes capPulse{0%,100%{opacity:1}50%{opacity:.4}}"
+        ".cap{animation:capPulse 2s ease-in-out infinite;}"
+        "@keyframes wfPulse{0%,100%{opacity:1}50%{opacity:.65}}"
+        ".wf{animation:wfPulse 3s ease-in-out infinite;}"
+    )
     base_y = 212
     bar_w, brick_h, brick_gap = 58, 8.5, 2.0
     for i, (label, val) in enumerate(metrics):
@@ -484,11 +520,13 @@ def build_stats(data):
             by = base_y - (b + 1) * (brick_h + brick_gap)
             if b == bricks - 1:
                 color = CORAL
+                cls = f' class="cap" style="animation-delay:{i * 0.28:.2f}s"'
             else:
                 ratio = b / max(1, bricks - 1)
                 r_ch = int(148 + ratio * 92)
                 color = f"#{r_ch:02x}1111"
-            parts.append(f'<rect x="{x:.1f}" y="{by:.1f}" width="{bar_w}" height="{brick_h}" rx="2" fill="{color}"/>')
+                cls = ""
+            parts.append(f'<rect{cls} x="{x:.1f}" y="{by:.1f}" width="{bar_w}" height="{brick_h}" rx="2" fill="{color}"/>')
         top_y = base_y - bricks * (brick_h + brick_gap) - 10
         parts.append(f'<text x="{cx}" y="{top_y:.1f}" fill="{TEXT}" font-size="17" font-weight="800" text-anchor="middle">{esc(fmt_num(val))}</text>')
         parts.append(f'<text x="{cx}" y="234" fill="{MUTED}" font-size="13" text-anchor="middle">{esc(label)}</text>')
@@ -502,7 +540,8 @@ def build_stats(data):
     for i, color in enumerate(cells):
         r, c = divmod(i, 10)
         parts.append(
-            f'<rect x="{wx0 + c * (wsq + wgap):.1f}" y="{wy0 + r * (wsq + wgap):.1f}" '
+            f'<rect class="wf" style="animation-delay:{(r + c) * 0.12:.2f}s" '
+            f'x="{wx0 + c * (wsq + wgap):.1f}" y="{wy0 + r * (wsq + wgap):.1f}" '
             f'width="{wsq}" height="{wsq}" rx="2.5" fill="{color}"/>'
         )
     for idx, (lname, pct) in enumerate(langs):
@@ -512,7 +551,7 @@ def build_stats(data):
         parts.append(f'<text x="712" y="{ly}" fill="{TEXT}" font-size="13" font-weight="700">{esc(lname[:11])}</text>')
         parts.append(f'<text x="816" y="{ly}" fill="{MUTED}" font-size="12.5" text-anchor="end">{pct}%</text>')
 
-    return svg_shell(840, 260, "".join(parts))
+    return svg_shell(840, 260, "".join(parts), extra_css=stats_css)
 
 
 def build_streak(data, cur_streak, longest, best_range, best_dates):
@@ -547,12 +586,13 @@ def build_streak(data, cur_streak, longest, best_range, best_dates):
             c = d["contributionCount"]
             if d["date"] in best_dates:
                 parts.append(
-                    f'<rect x="{wx:.1f}" y="{wy:.1f}" width="{sq}" height="{sq}" rx="2" '
+                    f'<rect class="glow" style="animation-delay:{di * 0.14:.2f}s" '
+                    f'x="{wx:.1f}" y="{wy:.1f}" width="{sq}" height="{sq}" rx="2" '
                     f'fill="{CORAL}" stroke="#FFE4E4" stroke-width="1"/>'
                 )
             elif seen == total_days and c == 0:
                 parts.append(
-                    f'<rect x="{wx:.1f}" y="{wy:.1f}" width="{sq}" height="{sq}" rx="2" '
+                    f'<rect class="today" x="{wx:.1f}" y="{wy:.1f}" width="{sq}" height="{sq}" rx="2" '
                     f'fill="{HEATMAP_PALETTE[0]}" stroke="{CORAL}" stroke-width="1.2"/>'
                 )
             else:
@@ -564,6 +604,12 @@ def build_streak(data, cur_streak, longest, best_range, best_dates):
                     f'<rect x="{wx:.1f}" y="{wy:.1f}" width="{sq}" height="{sq}" rx="2" fill="{HEATMAP_PALETTE[lvl]}"/>'
                 )
 
+    streak_css = (
+        "@keyframes streakGlow{0%,100%{opacity:1}50%{opacity:.45}}"
+        ".glow{animation:streakGlow 1.9s ease-in-out infinite;}"
+        "@keyframes todayBlink{0%,100%{stroke-opacity:1}50%{stroke-opacity:.2}}"
+        ".today{animation:todayBlink 1.3s ease-in-out infinite;}"
+    )
     sx = 688
     parts.append(f'<text x="{sx}" y="46" fill="{RED}" font-size="21" font-weight="800">{data["total_contributions"]:,}</text>')
     parts.append(f'<text x="{sx}" y="63" fill="{MUTED}" font-size="12">in the last year</text>')
@@ -575,16 +621,17 @@ def build_streak(data, cur_streak, longest, best_range, best_dates):
     parts.append(f'<text x="{sx}" y="180" fill="{MUTED}" font-size="12">longest streak</text>')
     if best_range:
         parts.append(f'<text x="{sx}" y="194" fill="{MUTED}" font-size="11">{esc(best_range)}</text>')
-    return svg_shell(840, 212, "".join(parts))
+    return svg_shell(840, 212, "".join(parts), extra_css=streak_css)
 
 
 def build_title():
+    css = "@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}.dot{animation:blink 1.8s ease-in-out infinite;}"
     body = (
-        f'<rect x="30" y="25" width="11" height="11" rx="2.5" fill="{RED}"/>'
+        f'<rect class="dot" x="30" y="25" width="11" height="11" rx="2.5" fill="{RED}"/>'
         f'<text x="50" y="36" fill="{TEXT}" font-size="19" font-weight="800">projects</text>'
         f'<text x="150" y="36" fill="{MUTED}" font-size="15">gh repo list</text>'
     )
-    return svg_shell(840, 62, body, rx=14)
+    return svg_shell(840, 62, body, extra_css=css, rx=14)
 
 
 def build_repo(repo):
@@ -592,8 +639,9 @@ def build_repo(repo):
     if len(desc) > 50:
         desc = desc[:47].rstrip() + "..."
     shades = ["#C94444", "#7D1414", "#4D1515", "#6B1010"]
+    css = "@keyframes led{0%,100%{opacity:.35}50%{opacity:1}}.led{animation:led 1.8s ease-in-out infinite;}"
     dots = "".join(
-        f'<rect x="{342 + i * 12}" y="28" width="10" height="10" rx="2" fill="{shades[i]}"/>'
+        f'<rect class="led" style="animation-delay:{i * 0.22:.2f}s" x="{342 + i * 12}" y="28" width="10" height="10" rx="2" fill="{shades[i]}"/>'
         for i in range(4)
     )
     book_icon = (
@@ -625,7 +673,7 @@ def build_repo(repo):
         f'<text x="148" y="128" fill="{TEXT}" font-size="13" font-weight="700">★ {esc(fmt_num(repo["stars"]))}</text>'
         f'{"".join(topics_svg)}'
     )
-    return svg_shell(412, 154, body, rx=14)
+    return svg_shell(412, 154, body, extra_css=css, rx=14)
 
 
 def build_link(label, icon_kind):
@@ -644,8 +692,9 @@ def build_link(label, icon_kind):
             '<line x1="1.5" y1="11" x2="20.5" y2="11"/>'
             "</g>"
         )
+    css = "@keyframes bar{0%,100%{opacity:.35}50%{opacity:1}}.bar{animation:bar 1.8s ease-in-out infinite;}"
     squares = "".join(
-        f'<rect x="{84 + i * 7.5:.1f}" y="44" width="5.2" height="3.6" rx="1" fill="{CORAL if i >= 5 else RED}"/>'
+        f'<rect class="bar" style="animation-delay:{i * 0.14:.2f}s" x="{84 + i * 7.5:.1f}" y="44" width="5.2" height="3.6" rx="1" fill="{CORAL if i >= 5 else RED}"/>'
         for i in range(7)
     )
     body = (
@@ -653,13 +702,15 @@ def build_link(label, icon_kind):
         f'<text x="84" y="36" fill="{TEXT}" font-size="18" font-weight="800">{esc(label)}</text>'
         f"{squares}"
     )
-    return svg_shell(200, 62, body, rx=14)
+    return svg_shell(200, 62, body, extra_css=css, rx=14)
 
 
 def build_push(total_contributions):
     css = (
-        "@keyframes wave{0%,100%{opacity:.45}50%{opacity:1}}"
-        ".w{animation:wave 2.2s ease-in-out infinite;}"
+        "@keyframes wave{0%,100%{opacity:.22}50%{opacity:1}}"
+        ".w{animation:wave 1.5s ease-in-out infinite;}"
+        "@keyframes cur{0%,49%{opacity:1}50%,100%{opacity:0}}"
+        ".cur{animation:cur 1.1s steps(2,end) infinite;}"
     )
     bars = []
     for i in range(20):
@@ -673,13 +724,14 @@ def build_push(total_contributions):
         x = 30 + i * 14.5 + (11.5 - s) / 2
         y = 78 + (11.5 - s) / 2
         bars.append(
-            f'<rect class="w" style="animation-delay:{i * 0.08:.2f}s" '
+            f'<rect class="w" style="animation-delay:{i * 0.06:.2f}s" '
             f'x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}" rx="2" fill="{RED}" fill-opacity="{op:.2f}"/>'
         )
     c = f"{total_contributions:,}"
     body = (
         f'<text x="30" y="38" fill="{RED}" font-size="18" font-weight="800">$</text>'
         f'<text x="50" y="38" fill="{TEXT}" font-size="18" font-weight="800">git push origin main</text>'
+        f'<rect class="cur" x="278" y="23" width="9" height="17" rx="1.5" fill="{RED}"/>'
         f'<text x="30" y="61" fill="{MUTED}" font-size="13.5">Writing objects: 100% ({c}/{c}), done.</text>'
         f'{"".join(bars)}'
     )
