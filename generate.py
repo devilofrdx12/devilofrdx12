@@ -431,42 +431,65 @@ def build_hero(data):
 
 def build_about(data, longest, best_month):
     year = datetime.now(timezone.utc).year
-    rows = [
-        (short_hash(f"contrib-{data['total_contributions']}"), f"made {data['total_contributions']:,} contributions in the last year", str(year)),
-        (short_hash(f"streak-{longest}"), f"kept a {longest} day streak going", best_month),
-        (short_hash("init"), f"init: {ROLE_LABEL}, {data['location']}", f"since {data['created_year']}"),
-    ]
+    rows = []
+    for idx, r in enumerate(data["featured"][:3]):
+        name = r["name"]
+        desc = r["description"] if r["description"] != "Public repository on GitHub." else ""
+        msg = f"{name}: {desc}" if desc else name
+        if len(msg) > 46:
+            msg = msg[:43].rstrip() + "..."
+        if idx == 0:
+            rows.append((short_hash(f"head-{name}"), "(HEAD → main) ", f"working on {msg}", "recent"))
+        else:
+            rows.append((short_hash(f"work-{name}"), "", f"worked on {msg}", "recent"))
+    rows.extend([
+        (short_hash(f"contrib-{data['total_contributions']}"), "", f"made {data['total_contributions']:,} contributions in the last year", str(year)),
+        (short_hash(f"streak-{longest}"), "", f"kept a {longest} {'day' if longest == 1 else 'days'} streak going", best_month),
+        (short_hash("init"), "", f"init: {ROLE_LABEL}, {data['location']}", f"since {data['created_year']}"),
+    ])
+    y_start = 82
+    row_step = 34
+    y_end = y_start + (len(rows) - 1) * row_step
+    card_h = y_end + 32
     parts = [
         f'<rect class="dot" x="30" y="28" width="10" height="10" rx="2.5" fill="{RED}"/>',
         f'<text x="50" y="39" fill="{TEXT}" font-size="18" font-weight="700">about</text>',
         f'<text x="122" y="39" fill="{MUTED}" font-size="14">git log --graph</text>',
-        f'<line class="rail" x1="40.5" y1="86" x2="40.5" y2="158" stroke="{RED}" stroke-opacity="0.75" stroke-width="2"/>',
+        f'<line class="rail" x1="40.5" y1="{y_start}" x2="40.5" y2="{y_end}" stroke="{RED}" stroke-opacity="0.85" stroke-width="2.2"/>',
     ]
     about_css = (
-        "@keyframes railDraw{0%{transform:scaleY(0);opacity:.3}20%,75%{transform:scaleY(1);opacity:1}92%,100%{transform:scaleY(0);opacity:0}}"
-        ".rail{transform-box:fill-box;transform-origin:center top;animation:railDraw 7.5s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
-        "@keyframes rowDraw{0%{opacity:0;transform:translate3d(-8px,0,0)}12%,78%{opacity:1;transform:translate3d(0,0,0)}92%,100%{opacity:0;transform:translate3d(0,0,0)}}"
-        ".row{animation:rowDraw 7.5s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
+        "@keyframes railDraw{0%{transform:scaleY(0) translateZ(0);opacity:.3}22%,80%{transform:scaleY(1) translateZ(0);opacity:1}94%,100%{transform:scaleY(0) translateZ(0);opacity:0}}"
+        ".rail{transform-box:fill-box;transform-origin:center top;animation:railDraw 8.5s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
+        "@keyframes rowDraw{0%{opacity:0;transform:translate3d(-8px,0,0)}12%,80%{opacity:1;transform:translate3d(0,0,0)}94%,100%{opacity:0;transform:translate3d(0,0,0)}}"
+        ".row{animation:rowDraw 8.5s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
         "@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}"
         ".dot{animation:blink 1.6s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
     )
-    y_start = 86
-    for i, (h, msg, dt) in enumerate(rows):
-        y = y_start + i * 36
-        delay = f"{i * 0.45:.2f}s"
+    for i, (h, prefix, msg, dt) in enumerate(rows):
+        y = y_start + i * row_step
+        delay = f"{i * 0.28:.2f}s"
         if i == 0:
-            node = f'<rect x="34" y="{y - 11}" width="13" height="13" rx="3" fill="{BG}" stroke="{RED}" stroke-width="2"/>'
+            node = f'<rect x="34" y="{y - 11}" width="13" height="13" rx="3" fill="{BG}" stroke="{RED}" stroke-width="2.2"/>'
         else:
             node = f'<rect x="34" y="{y - 11}" width="13" height="13" rx="3" fill="{RED}"/>'
+        if prefix:
+            text_el = (
+                f'<text x="136" y="{y}" font-size="14" font-weight="700">'
+                f'<tspan fill="{CORAL}">{esc(prefix)}</tspan>'
+                f'<tspan fill="{TEXT}">{esc(msg)}</tspan>'
+                f"</text>"
+            )
+        else:
+            text_el = f'<text x="136" y="{y}" fill="{TEXT}" font-size="14" font-weight="700">{esc(msg)}</text>'
         parts.append(
             f'<g class="row" style="animation-delay:{delay}">'
             f"{node}"
-            f'<text x="68" y="{y}" fill="{MUTED}" font-size="14">{esc(h)}</text>'
-            f'<text x="136" y="{y}" fill="{TEXT}" font-size="14.5" font-weight="700">{esc(msg)}</text>'
+            f'<text x="68" y="{y}" fill="{MUTED}" font-size="13.5">{esc(h)}</text>'
+            f"{text_el}"
             f'<text x="808" y="{y}" fill="{MUTED}" font-size="13" text-anchor="end">{esc(dt)}</text>'
             f"</g>"
         )
-    return svg_shell(840, 188, "".join(parts), extra_css=about_css)
+    return svg_shell(840, card_h, "".join(parts), extra_css=about_css)
 
 
 def build_stack():
@@ -493,9 +516,9 @@ def build_stack():
         s_delay = f"{idx * 0.22:.2f}s"
         parts.append(
             f'<g class="tile" style="animation-delay:{s_delay}">'
-            f'<rect x="{x:.1f}" y="{y:.1f}" width="{tile_w}" height="{tile_h}" rx="12" fill="{TILE_BG}" stroke="{TILE_BORDER}"/>'
-            f'<rect x="{cx - 18:.1f}" y="{y + 16:.1f}" width="36" height="36" rx="9" fill="{accent}" fill-opacity="0.16" stroke="{accent}" stroke-width="1.6"/>'
-            f'<text x="{cx:.1f}" y="{y + 40:.1f}" fill="{accent}" font-size="15" font-weight="800" text-anchor="middle">{esc(glyph)}</text>'
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{tile_w}" height="{tile_h}" rx="12" fill="{TILE_BG}"/>'
+            f'<rect x="{cx - 19:.1f}" y="{y + 15:.1f}" width="38" height="38" rx="9" fill="{accent}"/>'
+            f'<text x="{cx:.1f}" y="{y + 40:.1f}" fill="#0B0505" font-size="16" font-weight="900" text-anchor="middle">{esc(glyph)}</text>'
             f'<text x="{cx:.1f}" y="{y + 74:.1f}" fill="{TEXT}" font-size="12.5" font-weight="700" text-anchor="middle">{esc(label)}</text>'
             f"</g>"
         )
@@ -622,9 +645,9 @@ def build_streak(data, cur_streak, longest, best_range, best_dates):
                 )
 
     streak_css = (
-        "@keyframes colSweep{0%,68%,100%{transform:scale(1) translateZ(0);opacity:1}82%{transform:scale(0.28) translateZ(0);opacity:.28}92%{transform:scale(1) translateZ(0);opacity:1}}"
+        "@keyframes colSweep{0%,62%,100%{transform:scale(1) translateZ(0);opacity:1}78%{transform:scale(0.06) translateZ(0);opacity:.08}90%{transform:scale(1) translateZ(0);opacity:1}}"
         ".sq{transform-box:fill-box;transform-origin:center;animation:colSweep 6.2s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
-        "@keyframes streakGlow{0%,100%{opacity:1}50%{opacity:.55}}"
+        "@keyframes streakGlow{0%,100%{opacity:1}50%{opacity:.65}}"
         ".glow{animation:streakGlow 1.8s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
         "@keyframes todayBlink{0%,100%{opacity:1}50%{opacity:.22}}"
         ".today{animation:todayBlink 1.3s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
@@ -735,20 +758,19 @@ def build_link(label, icon_kind):
 
 def build_push(total_contributions):
     css = (
-        "@keyframes pushWave{0%,100%{opacity:.48;transform:scaleY(0.88) translateZ(0)}45%{opacity:1;transform:scaleY(1.12) translateZ(0)}75%{opacity:.82;transform:scaleY(1) translateZ(0)}}"
-        ".w{transform-box:fill-box;transform-origin:center;animation:pushWave 2.2s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
+        "@keyframes comet{0%,100%{transform:scale(0.86) translateZ(0);opacity:.78}18%{transform:scale(1.24) translateZ(0);opacity:1}38%{transform:scale(0.45) translateZ(0);opacity:.28}58%{transform:scale(0.15) translateZ(0);opacity:.08}82%{transform:scale(0.95) translateZ(0);opacity:.92}}"
+        ".w{transform-box:fill-box;transform-origin:center;animation:comet 3.2s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
         "@keyframes cur{0%,49%{opacity:1}50%,100%{opacity:0}}"
         ".cur{animation:cur 1.1s steps(2,end) infinite;will-change:opacity;}"
     )
     bars = []
-    for i in range(44):
-        s = 10.0
-        x = 30 + i * 13.5
-        y = 79
-        color = CORAL if i >= 38 else RED
+    for i in range(42):
+        s = 11.0
+        x = 30 + i * 14.0
+        y = 78
         bars.append(
-            f'<rect class="w" style="animation-delay:{i * 0.04:.2f}s" '
-            f'x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}" rx="2.2" fill="{color}"/>'
+            f'<rect class="w" style="animation-delay:{i * 0.055:.3f}s" '
+            f'x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}" rx="2.4" fill="{RED}"/>'
         )
     c = f"{total_contributions:,}"
     body = (
@@ -757,7 +779,6 @@ def build_push(total_contributions):
         f'<rect class="cur" x="278" y="23" width="9" height="17" rx="1.5" fill="{RED}"/>'
         f'<text x="30" y="61" fill="{MUTED}" font-size="13.5">Writing objects: 100% ({c}/{c}), done.</text>'
         f'{"".join(bars)}'
-        f'<text x="810" y="88" fill="{CORAL}" font-size="12.5" font-weight="700" text-anchor="end">Everything up-to-date</text>'
     )
     return svg_shell(840, 116, body, extra_css=css, rx=14)
 
