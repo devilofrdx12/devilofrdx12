@@ -385,11 +385,23 @@ def build_hero(data):
                         col_global = ci * 6 + col_i
                         lx = tx0 + col_global * step
                         ly = ty0 + li * line_h + row_i * step
-                        # Staggered left-to-right scatter/snap delay matching the 11s video loop
                         seed = (col_global * 37 + row_i * 17 + li * 53) % 11
-                        delay = col_global * 0.032 + seed * 0.025
+                        # Assign ~18% of text pixels random independent blinking even during calm hold
+                        pick = (col_global * 29 + row_i * 41 + li * 71) % 17
+                        if pick == 0:
+                            cls = "ht hb1"
+                            delay = ((col_global * 13 + row_i * 7) % 19) * 0.17
+                        elif pick == 5:
+                            cls = "ht hb2"
+                            delay = ((col_global * 19 + row_i * 11) % 23) * 0.15
+                        elif pick == 11:
+                            cls = "ht hb3"
+                            delay = ((col_global * 11 + row_i * 23) % 17) * 0.21
+                        else:
+                            cls = "ht"
+                            delay = col_global * 0.032 + seed * 0.025
                         rects.append(
-                            f'<rect class="ht" style="animation-delay:{delay:.3f}s" '
+                            f'<rect class="{cls}" style="animation-delay:{delay:.3f}s" '
                             f'x="{lx:.1f}" y="{ly:.1f}" width="{box:.1f}" height="{box:.1f}" rx="1.6" fill="#E81919"/>'
                         )
 
@@ -412,6 +424,12 @@ def build_hero(data):
         ".px{animation:pxToggle 11s steps(1,end) infinite;will-change:opacity;}"
         "@keyframes hSnap{0%,56%,100%{opacity:1}61%{opacity:0}67%{opacity:1}71%{opacity:0}79%{opacity:1}}"
         ".ht{animation:hSnap 11s steps(1,end) infinite;will-change:opacity;}"
+        "@keyframes hBlinkA{0%,18%,24%,62%,68%,100%{opacity:1}20%{opacity:0}64%{opacity:.15}}"
+        ".hb1{animation:hBlinkA 3.7s steps(1,end) infinite;will-change:opacity;}"
+        "@keyframes hBlinkB{0%,31%,36%,79%,85%,100%{opacity:1}33%{opacity:.1}82%{opacity:0}}"
+        ".hb2{animation:hBlinkB 4.9s steps(1,end) infinite;will-change:opacity;}"
+        "@keyframes hBlinkC{0%,44%,52%,90%,96%,100%{opacity:1;transform:scale(1) translateZ(0)}47%{opacity:0;transform:scale(1.18) translateZ(0)}93%{opacity:.2;transform:scale(0.85) translateZ(0)}}"
+        ".hb3{transform-box:fill-box;transform-origin:center;animation:hBlinkC 6.1s steps(1,end) infinite;will-change:transform,opacity;}"
         "@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}"
         ".dot{animation:blink 1.6s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
     )
