@@ -155,7 +155,7 @@ def fetch_github_data():
                 }
               }
             }
-            pinnedItems(first: 4, types: REPOSITORY) {
+            pinnedItems(first: 6, types: REPOSITORY) {
               nodes {
                 ... on Repository {
                   name
@@ -201,15 +201,7 @@ def fetch_github_data():
         cal = cc["contributionCalendar"]
         repos_all = u["repositories"]["nodes"]
         pinned = [r for r in u["pinnedItems"]["nodes"] if r]
-        featured = list(pinned)
-        seen_names = {r["name"].lower() for r in featured}
-        for r in repos_all:
-            if len(featured) >= 4:
-                break
-            lname = r["name"].lower()
-            if lname not in seen_names and lname not in EXCLUDED_REPOS:
-                featured.append(r)
-                seen_names.add(lname)
+        featured = list(pinned) if pinned else [r for r in repos_all if r["name"].lower() not in EXCLUDED_REPOS][:4]
         lang_bytes = {}
         total_stars = 0
         for r in repos_all:
@@ -241,7 +233,7 @@ def fetch_github_data():
                     "language": (r["primaryLanguage"] or {}).get("name") or "Code",
                     "topics": [t["topic"]["name"] for t in r["repositoryTopics"]["nodes"]],
                 }
-                for r in featured[:4]
+                for r in featured[:6]
             ],
         }
 
@@ -828,7 +820,7 @@ def themed(md):
 def write_readme(data):
     repos = data["featured"]
     repo_rows = []
-    for row_start in (0, 2):
+    for row_start in range(0, len(repos), 2):
         pair = repos[row_start : row_start + 2]
         if not pair:
             continue

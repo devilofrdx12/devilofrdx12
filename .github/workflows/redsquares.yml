@@ -2,7 +2,7 @@ name: red-squares
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 1 * * *"
+    - cron: "0 * * * *"
 permissions:
   contents: write
 jobs:
