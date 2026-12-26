@@ -201,7 +201,15 @@ def fetch_github_data():
         cal = cc["contributionCalendar"]
         repos_all = u["repositories"]["nodes"]
         pinned = [r for r in u["pinnedItems"]["nodes"] if r]
-        featured = pinned if pinned else [r for r in repos_all if r["name"].lower() not in EXCLUDED_REPOS][:4]
+        featured = list(pinned)
+        seen_names = {r["name"].lower() for r in featured}
+        for r in repos_all:
+            if len(featured) >= 4:
+                break
+            lname = r["name"].lower()
+            if lname not in seen_names and lname not in EXCLUDED_REPOS:
+                featured.append(r)
+                seen_names.add(lname)
         lang_bytes = {}
         total_stars = 0
         for r in repos_all:
@@ -559,9 +567,11 @@ def build_streak(data, cur_streak, longest, best_range, best_dates):
     sx = 688
     parts.append(f'<text x="{sx}" y="46" fill="{RED}" font-size="21" font-weight="800">{data["total_contributions"]:,}</text>')
     parts.append(f'<text x="{sx}" y="63" fill="{MUTED}" font-size="12">in the last year</text>')
-    parts.append(f'<text x="{sx}" y="106" fill="{TEXT}" font-size="21" font-weight="800">{cur_streak} days</text>')
+    cur_lbl = "day" if cur_streak == 1 else "days"
+    long_lbl = "day" if longest == 1 else "days"
+    parts.append(f'<text x="{sx}" y="106" fill="{TEXT}" font-size="21" font-weight="800">{cur_streak} {cur_lbl}</text>')
     parts.append(f'<text x="{sx}" y="123" fill="{MUTED}" font-size="12">current streak</text>')
-    parts.append(f'<text x="{sx}" y="164" fill="{TEXT}" font-size="21" font-weight="800">{longest} days</text>')
+    parts.append(f'<text x="{sx}" y="164" fill="{TEXT}" font-size="21" font-weight="800">{longest} {long_lbl}</text>')
     parts.append(f'<text x="{sx}" y="180" fill="{MUTED}" font-size="12">longest streak</text>')
     if best_range:
         parts.append(f'<text x="{sx}" y="194" fill="{MUTED}" font-size="11">{esc(best_range)}</text>')
