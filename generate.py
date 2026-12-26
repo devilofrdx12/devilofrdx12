@@ -401,22 +401,25 @@ def build_hero(data):
                             f'x="{lx:.1f}" y="{ly:.1f}" width="{box:.1f}" height="{box:.1f}" rx="1.6" fill="#E81919"/>'
                         )
 
-    # Portrait squares grouped into diagonal/column wave strips for buttery GPU scatter-rebuild
+    # Portrait pixels turn cleanly OFF and ON in place (opacity only, no scale/transform)
+    # Grouped into 24 scattered pixel buckets for crisp 120fps GPU compositing & compact SVG size
     portrait_rects = rects[: grid * grid]
     name_rects = rects[grid * grid :]
-    portrait_groups = []
-    for c in range(grid):
-        col_items = [portrait_rects[r * grid + c] for r in range(grid)]
-        p_delay = c * 0.032
-        portrait_groups.append(
-            f'<g class="pcol" style="animation-delay:{p_delay:.3f}s">{"".join(col_items)}</g>'
-        )
+    buckets = [[] for _ in range(24)]
+    for idx, rect_svg in enumerate(portrait_rects):
+        r, c = divmod(idx, grid)
+        b = (c * 7 + r * 13 + (r * c) * 3) % len(buckets)
+        buckets[b].append(rect_svg)
+    portrait_groups = [
+        f'<g class="px" style="animation-delay:{b * 0.045:.3f}s">{"".join(items)}</g>'
+        for b, items in enumerate(buckets)
+    ]
 
     hero_css = (
-        "@keyframes pWave{0%,56%,100%{opacity:1;transform:scale(1) translateZ(0)}66%{opacity:.1;transform:scale(0.35) translateZ(0)}74%{opacity:.95;transform:scale(1.04) translateZ(0)}82%{opacity:1;transform:scale(1) translateZ(0)}}"
-        ".pcol{transform-box:fill-box;transform-origin:center;animation:pWave 11s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
-        "@keyframes hSnap{0%,56%,100%{opacity:1;transform:scale(1) translateZ(0)}63%{opacity:.15;transform:scale(0.2) translateZ(0)}70%{opacity:.9;transform:scale(1.18) translateZ(0)}78%{opacity:.35;transform:scale(0.6) translateZ(0)}86%{opacity:1;transform:scale(1) translateZ(0)}}"
-        ".ht{transform-box:fill-box;transform-origin:center;animation:hSnap 11s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
+        "@keyframes pxToggle{0%,56%,100%{opacity:1}60%{opacity:0}66%{opacity:1}69%{opacity:0}76%{opacity:1}}"
+        ".px{animation:pxToggle 11s steps(1,end) infinite;will-change:opacity;}"
+        "@keyframes hSnap{0%,56%,100%{opacity:1}61%{opacity:0}67%{opacity:1}71%{opacity:0}79%{opacity:1}}"
+        ".ht{animation:hSnap 11s steps(1,end) infinite;will-change:opacity;}"
         "@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}"
         ".dot{animation:blink 1.6s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
     )
