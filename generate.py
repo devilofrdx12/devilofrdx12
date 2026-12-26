@@ -361,7 +361,7 @@ def build_hero(data):
         img = Image.open(io.BytesIO(resp.read())).convert("L")
     grid = 38
     img = img.resize((grid, grid), Image.Resampling.LANCZOS)
-    pixels = list(img.getdata())
+    pixels = list(img.get_flattened_data() if hasattr(img, "get_flattened_data") else img.getdata())
     sorted_px = sorted(pixels)
     p_low = sorted_px[int(len(sorted_px) * 0.05)]
     p_high = max(p_low + 1, sorted_px[int(len(sorted_px) * 0.96)])
@@ -407,11 +407,11 @@ def build_hero(data):
     )
     hero_css = (
         "@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.42}}"
-        ".ht{animation:shimmer 2.6s ease-in-out infinite;}"
-        f"@keyframes scanline{{0%{{transform:translateY(-12px)}}100%{{transform:translateY({portrait_h + 12:.1f}px)}}}}"
-        ".scan{animation:scanline 3.8s linear infinite;}"
+        ".ht{animation:shimmer 2.6s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
+        f"@keyframes scanline{{0%{{transform:translate3d(0,-12px,0)}}100%{{transform:translate3d(0,{portrait_h + 12:.1f}px,0)}}}}"
+        ".scan{animation:scanline 3.8s linear infinite;will-change:transform;}"
         "@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}"
-        ".dot{animation:blink 1.5s ease-in-out infinite;}"
+        ".dot{animation:blink 1.5s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
     )
 
     bio_lines = textwrap.wrap(data["bio"], width=44)[:2]
@@ -440,15 +440,15 @@ def build_about(data, longest, best_month):
         f'<rect class="dot" x="30" y="28" width="10" height="10" rx="2.5" fill="{RED}"/>',
         f'<text x="50" y="39" fill="{TEXT}" font-size="18" font-weight="700">about</text>',
         f'<text x="122" y="39" fill="{MUTED}" font-size="14">git log --graph</text>',
-        f'<line class="rail" x1="40.5" y1="86" x2="40.5" y2="158" stroke="{RED}" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="80" stroke-dashoffset="80"/>',
+        f'<line class="rail" x1="40.5" y1="86" x2="40.5" y2="158" stroke="{RED}" stroke-opacity="0.75" stroke-width="2"/>',
     ]
     about_css = (
-        "@keyframes railDraw{0%{stroke-dashoffset:80;opacity:.3}20%,75%{stroke-dashoffset:0;opacity:1}92%,100%{stroke-dashoffset:-80;opacity:0}}"
-        ".rail{animation:railDraw 7.5s ease-in-out infinite;}"
-        "@keyframes rowDraw{0%{opacity:0;transform:translateX(-8px)}12%,78%{opacity:1;transform:translateX(0)}92%,100%{opacity:0;transform:translateX(0)}}"
-        ".row{animation:rowDraw 7.5s ease-in-out infinite;}"
+        "@keyframes railDraw{0%{transform:scaleY(0);opacity:.3}20%,75%{transform:scaleY(1);opacity:1}92%,100%{transform:scaleY(0);opacity:0}}"
+        ".rail{transform-box:fill-box;transform-origin:center top;animation:railDraw 7.5s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
+        "@keyframes rowDraw{0%{opacity:0;transform:translate3d(-8px,0,0)}12%,78%{opacity:1;transform:translate3d(0,0,0)}92%,100%{opacity:0;transform:translate3d(0,0,0)}}"
+        ".row{animation:rowDraw 7.5s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
         "@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}"
-        ".dot{animation:blink 1.6s ease-in-out infinite;}"
+        ".dot{animation:blink 1.6s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
     )
     y_start = 86
     for i, (h, msg, dt) in enumerate(rows):
@@ -480,10 +480,10 @@ def build_stack():
     start_x = (840 - (cols * tile_w + (cols - 1) * gap)) / 2
     start_y = 54
     stack_css = (
-        "@keyframes flipWave{0%,72%,100%{transform:scaleX(1);opacity:1}82%{transform:scaleX(0.08);opacity:.55}90%{transform:scaleX(1);opacity:1}}"
-        ".tile{transform-box:fill-box;transform-origin:center;animation:flipWave 6.4s ease-in-out infinite;}"
+        "@keyframes flipWave{0%,72%,100%{transform:scaleX(1) translateZ(0);opacity:1}82%{transform:scaleX(0.08) translateZ(0);opacity:.55}90%{transform:scaleX(1) translateZ(0);opacity:1}}"
+        ".tile{transform-box:fill-box;transform-origin:center;animation:flipWave 6.4s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
         "@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}"
-        ".dot{animation:blink 1.6s ease-in-out infinite;}"
+        ".dot{animation:blink 1.6s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
     )
     for idx, (label, accent, glyph) in enumerate(STACK_ITEMS[:14]):
         r, c = divmod(idx, cols)
@@ -518,12 +518,12 @@ def build_stats(data):
         ("repos", data["repos_count"]),
     ]
     stats_css = (
-        "@keyframes brickWave{0%,12%{opacity:0;transform:scaleY(0.2)}26%,78%{opacity:1;transform:scaleY(1)}92%,100%{opacity:0;transform:scaleY(0.2)}}"
-        ".bk{transform-box:fill-box;transform-origin:center bottom;animation:brickWave 6.8s ease-in-out infinite;}"
+        "@keyframes brickWave{0%,12%{opacity:0;transform:scaleY(0.2) translateZ(0)}26%,78%{opacity:1;transform:scaleY(1) translateZ(0)}92%,100%{opacity:0;transform:scaleY(0.2) translateZ(0)}}"
+        ".bk{transform-box:fill-box;transform-origin:center bottom;animation:brickWave 6.8s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
         "@keyframes capPulse{0%,100%{opacity:1}50%{opacity:.45}}"
-        ".cap{animation:capPulse 1.8s ease-in-out infinite;}"
-        "@keyframes wfSweep{0%{opacity:.12;transform:scale(0.65)}18%,76%{opacity:1;transform:scale(1)}92%,100%{opacity:.12;transform:scale(0.65)}}"
-        ".wf{transform-box:fill-box;transform-origin:center;animation:wfSweep 6.8s ease-in-out infinite;}"
+        ".cap{animation:capPulse 1.8s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
+        "@keyframes wfSweep{0%{opacity:.12;transform:scale(0.65) translateZ(0)}18%,76%{opacity:1;transform:scale(1) translateZ(0)}92%,100%{opacity:.12;transform:scale(0.65) translateZ(0)}}"
+        ".wf{transform-box:fill-box;transform-origin:center;animation:wfSweep 6.8s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
     )
     base_y = 212
     bar_w, brick_h, brick_gap = 58, 8.5, 2.0
@@ -622,12 +622,12 @@ def build_streak(data, cur_streak, longest, best_range, best_dates):
                 )
 
     streak_css = (
-        "@keyframes colSweep{0%,68%,100%{transform:scale(1);opacity:1}82%{transform:scale(0.28);opacity:.28}92%{transform:scale(1);opacity:1}}"
-        ".sq{transform-box:fill-box;transform-origin:center;animation:colSweep 6.2s ease-in-out infinite;}"
+        "@keyframes colSweep{0%,68%,100%{transform:scale(1) translateZ(0);opacity:1}82%{transform:scale(0.28) translateZ(0);opacity:.28}92%{transform:scale(1) translateZ(0);opacity:1}}"
+        ".sq{transform-box:fill-box;transform-origin:center;animation:colSweep 6.2s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
         "@keyframes streakGlow{0%,100%{opacity:1}50%{opacity:.55}}"
-        ".glow{animation:streakGlow 1.8s ease-in-out infinite;}"
-        "@keyframes todayBlink{0%,100%{stroke-opacity:1}50%{stroke-opacity:.2}}"
-        ".today{animation:todayBlink 1.3s ease-in-out infinite;}"
+        ".glow{animation:streakGlow 1.8s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
+        "@keyframes todayBlink{0%,100%{opacity:1}50%{opacity:.22}}"
+        ".today{animation:todayBlink 1.3s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
     )
     sx = 688
     parts.append(f'<text x="{sx}" y="46" fill="{RED}" font-size="21" font-weight="800">{data["total_contributions"]:,}</text>')
@@ -659,10 +659,10 @@ def build_repo(repo, card_idx=0):
         desc = desc[:47].rstrip() + "..."
     shades = ["#FF4D4D", "#C94444", "#8C1A1A", "#5A1212"]
     css = (
-        "@keyframes scanDot{0%,100%{opacity:.22;transform:scale(0.86)}25%{opacity:1;transform:scale(1.08)}55%{opacity:.35;transform:scale(1)}}"
-        ".led{transform-box:fill-box;transform-origin:center;animation:scanDot 2.0s ease-in-out infinite;}"
+        "@keyframes scanDot{0%,100%{opacity:.22;transform:scale(0.86) translateZ(0)}25%{opacity:1;transform:scale(1.08) translateZ(0)}55%{opacity:.35;transform:scale(1) translateZ(0)}}"
+        ".led{transform-box:fill-box;transform-origin:center;animation:scanDot 2.0s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
         "@keyframes tagPulse{0%,100%{opacity:1}50%{opacity:.5}}"
-        ".tag{animation:tagPulse 3.2s ease-in-out infinite;}"
+        ".tag{animation:tagPulse 3.2s cubic-bezier(.4,0,.2,1) infinite;will-change:opacity;}"
     )
     phase = card_idx * 0.45
     dots = "".join(
@@ -735,19 +735,20 @@ def build_link(label, icon_kind):
 
 def build_push(total_contributions):
     css = (
-        "@keyframes pushGlow{0%,100%{opacity:.55;fill:#E81919}45%{opacity:1;fill:#FF7878}75%{opacity:.85;fill:#FF2A2A}}"
-        ".w{animation:pushGlow 2.4s ease-in-out infinite;}"
+        "@keyframes pushWave{0%,100%{opacity:.48;transform:scaleY(0.88) translateZ(0)}45%{opacity:1;transform:scaleY(1.12) translateZ(0)}75%{opacity:.82;transform:scaleY(1) translateZ(0)}}"
+        ".w{transform-box:fill-box;transform-origin:center;animation:pushWave 2.2s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
         "@keyframes cur{0%,49%{opacity:1}50%,100%{opacity:0}}"
-        ".cur{animation:cur 1.1s steps(2,end) infinite;}"
+        ".cur{animation:cur 1.1s steps(2,end) infinite;will-change:opacity;}"
     )
     bars = []
     for i in range(44):
         s = 10.0
         x = 30 + i * 13.5
         y = 79
+        color = CORAL if i >= 38 else RED
         bars.append(
-            f'<rect class="w" style="animation-delay:{i * 0.045:.2f}s" '
-            f'x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}" rx="2.2" fill="{RED}"/>'
+            f'<rect class="w" style="animation-delay:{i * 0.04:.2f}s" '
+            f'x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}" rx="2.2" fill="{color}"/>'
         )
     c = f"{total_contributions:,}"
     body = (
