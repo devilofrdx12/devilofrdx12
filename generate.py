@@ -37,30 +37,29 @@ STACK_ITEMS = [
     ("Vercel", "#F2ECEC", "▲"),
 ]
 
-BG = "#0A0408"
-BORDER = "#24101C"
-TILE_BG = "#160911"
-TILE_BORDER = "#2B1321"
-TEXT = "#F8EEF2"
-MUTED = "#A38D97"
-RED = "#FF2E88"
-CORAL = "#FF85B8"
-FONT_STACK = "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, monospace"
+BG = "#0B0505"
+BORDER = "#221212"
+TILE_BG = "#160A0A"
+TILE_BORDER = "#271313"
+TEXT = "#F2ECEC"
+MUTED = "#9A8E8E"
+RED = "#FF2A2A"
+CORAL = "#FF6B6B"
 FONT_STACK = "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, monospace"
 
 AVATAR_PALETTE = [
-    "#12040B",
-    "#2B0719",
-    "#520A2D",
-    "#820F48",
-    "#B51763",
-    "#E6227E",
-    "#FF4DA0",
-    "#FF8AC2",
+    "#140404",
+    "#2E0606",
+    "#540808",
+    "#850B0B",
+    "#B81212",
+    "#E61E1E",
+    "#FF4242",
+    "#FF7878",
 ]
 
-HEATMAP_PALETTE = ["#1A0A13", "#590C31", "#9E1450", "#E6227E", "#FF85B8"]
-WAFFLE_PALETTE = ["#FF2E88", "#F4DCE6", "#FF85B8", "#9E1450", "#634152"]
+HEATMAP_PALETTE = ["#180A0A", "#570A0A", "#9E1111", "#E61E1E", "#FF6B6B"]
+WAFFLE_PALETTE = ["#EB1E1E", "#EAE2E2", "#F2796B", "#8F1111", "#5E4646"]
 
 FONT_5X7 = {
     "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
@@ -391,7 +390,7 @@ def build_hero(data):
                         delay = col_global * 0.032 + seed * 0.025
                         rects.append(
                             f'<rect class="ht" style="animation-delay:{delay:.3f}s" '
-                            f'x="{lx:.1f}" y="{ly:.1f}" width="{box:.1f}" height="{box:.1f}" rx="1.6" fill="#FF2E88"/>'
+                            f'x="{lx:.1f}" y="{ly:.1f}" width="{box:.1f}" height="{box:.1f}" rx="1.6" fill="#E81919"/>'
                         )
 
     # Portrait pixels turn cleanly OFF and ON in place (opacity only, no scale/transform)
@@ -565,9 +564,8 @@ def build_stats(data):
                 cls = f' class="cap" style="animation-delay:{i * 0.25:.2f}s"'
             else:
                 ratio = b / max(1, bricks - 1)
-                r_ch = int(148 + ratio * 107)
-                b_ch = int(68 + ratio * 68)
-                color = f"#{r_ch:02x}18{b_ch:02x}"
+                r_ch = int(148 + ratio * 92)
+                color = f"#{r_ch:02x}1111"
                 cls = ""
             col_parts.append(f'<rect{cls} x="{x:.1f}" y="{by:.1f}" width="{bar_w}" height="{brick_h}" rx="2" fill="{color}"/>')
         top_y = base_y - bricks * (brick_h + brick_gap) - 10
@@ -632,7 +630,7 @@ def build_streak(data, cur_streak, longest, best_range, best_dates):
                 parts.append(
                     f'<rect class="glow" style="animation-delay:{di * 0.14:.2f}s" '
                     f'x="{wx:.1f}" y="{wy:.1f}" width="{sq}" height="{sq}" rx="2" '
-                    f'fill="{CORAL}" stroke="#FFE6F2" stroke-width="1"/>'
+                    f'fill="{CORAL}" stroke="#FFE4E4" stroke-width="1"/>'
                 )
             elif seen == total_days and c == 0:
                 parts.append(
@@ -685,7 +683,7 @@ def build_repo(repo, card_idx=0):
     desc = repo["description"]
     if len(desc) > 50:
         desc = desc[:47].rstrip() + "..."
-    shades = ["#FF5CA8", "#CC2E78", "#8C1A52", "#5A1236"]
+    shades = ["#FF4D4D", "#C94444", "#8C1A1A", "#5A1212"]
     css = (
         "@keyframes scanDot{0%,100%{opacity:.22;transform:scale(0.86) translateZ(0)}25%{opacity:1;transform:scale(1.08) translateZ(0)}55%{opacity:.35;transform:scale(1) translateZ(0)}}"
         ".led{transform-box:fill-box;transform-origin:center;animation:scanDot 2.0s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,opacity;}"
@@ -794,8 +792,11 @@ def build_push(total_contributions):
 
 LIGHT_COLORS = {
     BG: "#FFF9FC", BORDER: "#F2D5E4", TILE_BG: "#FFF0F7", TILE_BORDER: "#F5D9E8",
-    TEXT: "#24131C", MUTED: "#755B68", RED: "#C81D6A", CORAL: "#E64992",
-    "#F4DCE6": "#D9B8C8", "#FFE6F2": "#4A0727", "#9E1450": "#8A1247", "#634152": "#7E5B6D",
+    TEXT: "#24131C", MUTED: "#755B68", RED: "#D81B6E", CORAL: "#F04D97",
+    "#E81919": "#D81B6E", "#EB1E1E": "#D81B6E", "#EAE2E2": "#D9B8C8",
+    "#F2796B": "#F06FA8", "#8F1111": "#8A1247", "#5E4646": "#7E5B6D",
+    "#FFE4E4": "#4A0727", "#FFE6F2": "#4A0727",
+    "#FF4D4D": "#FF4DA0", "#C94444": "#CC2E78", "#8C1A1A": "#8C1A52", "#5A1212": "#5A1236",
     "#61DAFB": "#0E7A96", "#38BDF8": "#0284C7", "#76B900": "#4D7A00",
 }
 LIGHT_AVATAR = ["#420822", "#680E38", "#8F144E", "#B81D66", "#DC3884", "#F06FA8", "#F8ACCE", "#FDE4EF"]
@@ -808,7 +809,14 @@ def to_light(name, svg):
         colors.update(zip(AVATAR_PALETTE, LIGHT_AVATAR))
     if name == "sq-streak.svg":
         colors.update(zip(HEATMAP_PALETTE, LIGHT_HEATMAP))
-    return re.sub(r"#[0-9A-Fa-f]{6}", lambda m: colors.get(m.group(0), m.group(0)), svg)
+    out = re.sub(r"#[0-9A-Fa-f]{6}", lambda m: colors.get(m.group(0), m.group(0)), svg)
+    if name == "sq-stats.svg":
+        def _bar_pink(m):
+            r = int(m.group(1), 16)
+            b = min(255, int(r * 0.58))
+            return f"#{r:02x}1e{b:02x}"
+        out = re.sub(r"#([9a-f][0-9a-f])1111", _bar_pink, out)
+    return out
 
 
 def themed(md):
