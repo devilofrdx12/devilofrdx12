@@ -28,6 +28,7 @@
 </p>
 <p align="center">
 <a href="https://github.com/devilofrdx12/Kaori-AI"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/sq-repo-2-light.svg" /><img src="./assets/sq-repo-2.svg" width="49%" alt="Kaori-AI" /></picture></a>
+<a href="https://github.com/devilofrdx12/Noise-Cancellation-Filter-Project"><picture><source media="(prefers-color-scheme: light)" srcset="./assets/sq-repo-3-light.svg" /><img src="./assets/sq-repo-3.svg" width="49%" alt="Noise-Cancellation-Filter-Project" /></picture></a>
 </p>
 
 <p align="center">
